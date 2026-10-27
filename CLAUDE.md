@@ -123,10 +123,16 @@ random shields, anonymous-line naming) moved to `../trdl/CLAUDE.md`.
   failing set both ways. Node and the browser have agreed at every
   measurement so far.
 - **Compiling is not checker-green.** Declared colour vs checker verdict
-  was measured once, by hand, in `v1-tests-review.md` §3 (2026-08-12):
-  rustoda agrees with the sidecar colour on 56%; `js · todajs` and
-  `rignet · ts` throw while parsing ~94% of fixtures (malformed atoms are
-  the corpus's raw material) and so return no verdict.
+  is measured by hand with `tmp/v1-checker-sweep.js` (see
+  `v1-tests-review.md` §3). 2026-10-27: rustoda agrees with the sidecar
+  colour on 22% (1,451 / 6,686), down from 56% on 2026-08-12. 2,085 of the
+  misses are rustoda `reqsat MISMATCH: reqs is NULL but sats is not`.
+  These are fixtures that set a twist's `reqs` to `null` while the line's
+  default reqsat still signs the successor. They most likely date from
+  `../trdl` 19d894a (2026-09-15), which started honouring twist-line
+  `reqs` strings. `js · todajs` and `rignet · ts` throw while parsing ~94%
+  of fixtures (malformed atoms are the corpus's raw material) and return
+  no verdict there.
 
 ## Git policy (overrides global)
 You manage git directly in this project. The global "manual git" rule does
