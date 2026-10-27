@@ -107,6 +107,11 @@ random shields, anonymous-line naming) moved to `../trdl/CLAUDE.md`.
   the walk-back. This is *not* the unshielded relaxation we removed — that
   was a compile bug; this is about TRDL test rigs that use `post:"none"`
   to model the last hitch on a corkline.
+- svgiewer registers only a secp256r1 reqsat satisfier. `app.js` registers
+  an ed25519 one (raw 32-byte key, raw 64-byte sig, per the rig spec);
+  without it every ed25519 rig failed `js · todajs` with ReqSatError. The
+  benches (`disagreement-bench.js`, `roundtrip-bench.js`) don't import
+  `app.js`, so their js numbers still lack it.
 - **6,697 of 6,708 `todatests/v1-tests/` fixtures compile** (Node,
   2026-10-27). Selecting one of the remaining 11 shows a TRDL COMPILE
   ERROR. None is a workshop gap:

@@ -16,6 +16,7 @@ import { Twist } from './src/core/twist.js'
 import { Hash } from './src/core/hash.js'
 import { rels } from './rels.js'
 import { SECP256r1 } from './src/client/secp256r1.js'
+import { RequirementSatisfier, SignatureRequirement } from './src/core/reqsat.js'
 import { Abject } from './src/abject/abject.js'
 import { DelegableActionable } from './src/abject/actionable.js'
 import { DQ } from './src/abject/quantity.js'  // registers DQ interpreter
@@ -923,6 +924,21 @@ function set_transform(x, y, s) {
         g.style.transform = `translate(${_tx}px,${_ty}px) scale(${_ts})`
     })
 }
+
+// svgiewer registers only a secp256r1 satisfier, so every ed25519 reqsat
+// threw "Unsupported requirement type". Per the rig spec (and rustoda), the
+// req arb holds a raw 32-byte RFC 8032 key and the sat arb a raw 64-byte
+// signature over the body hash. A malformed key or sig verifies false.
+class Ed25519 {
+    static verifySatisfaction(_reqTypeHash, twist, reqPacket, satPacket) {
+        let alg = { name: 'Ed25519' }
+        return crypto.subtle.importKey('raw', reqPacket.getShapedValue(), alg, false, ['verify'])
+            .then(key => crypto.subtle.verify(alg, key, satPacket.getShapedValue(),
+                                              twist.packet.getBodyHash().toBytes()))
+            .catch(() => false)
+    }
+}
+RequirementSatisfier.registerSatisfier(SignatureRequirement.REQ_ED25519, Ed25519)
 
 // Subclass that supports half-hitch test rigs in this workshop's example
 // set. Two relaxations vs canonical:
