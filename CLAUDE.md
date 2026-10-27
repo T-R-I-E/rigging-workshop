@@ -34,12 +34,14 @@ See [TODO.md](TODO.md) for current plan, tasks, and deferred items.
   - `rigging/` + `reqsat/` — ~340 paired `.toda` / `.json` tests. `.toda`
     loads route through decompile; the `.json` sidecar carries moniker /
     colour / corkline.
-  - `v1-tests/` — 6,633 `.trdl` spec-conformance fixtures, nested
-    `<Structure>/<Property>/<Condition>.trdl`. **No `.json` sidecars**:
-    each file states its own expectation in a comment header (`Structure`,
-    `Property`, `Condition`, `Expected evaluation`), parsed by
-    `parse_trdl_header` in `editor.js`. `VALID` and `GREEN` mean the same
-    thing, and a few files underscore-join the words.
+  - `v1-tests/` — 6,708 `.trdl` spec-conformance fixtures, nested
+    `<Structure>/<Property>/<Condition>.trdl`, each with a generated
+    `.json` sidecar. The sidecar colour is authoritative. The comment
+    header (`Structure`, `Property`, `Condition`, `Expected evaluation`,
+    parsed by `parse_trdl_header` in `editor.js`) still supplies the only
+    Structure / Property / Condition text, and a header verdict that
+    disagrees with the sidecar renders struck through. `VALID` and `GREEN`
+    mean the same thing, and a few files underscore-join the words.
   Index hrefs are percent-encoded and 5.7k v1-tests names contain `=`, so
   the manifest decodes them — otherwise labels show `%3D` and filtering on
   those names fails.
@@ -105,38 +107,21 @@ random shields, anonymous-line naming) moved to `../trdl/CLAUDE.md`.
   the walk-back. This is *not* the unshielded relaxation we removed — that
   was a compile bug; this is about TRDL test rigs that use `post:"none"`
   to model the last hitch on a corkline.
-- **6,690 of 6,708 `todatests/v1-tests/` fixtures compile**
-  (`v1-browser-sweep.json`; was 659, then 3,212, then 6,605). The corpus
-  itself grew from 6,633 to 6,708 in September 2026. Selecting one of the
-  remaining 18 still shows a TRDL COMPILE ERROR. The gaps are all in
-  `../trdl`, none in the workshop:
+- **6,697 of 6,708 `todatests/v1-tests/` fixtures compile** (Node,
+  2026-10-27). Selecting one of the remaining 11 shows a TRDL COMPILE
+  ERROR. None is a workshop gap:
   - 8 — `composite` reqsats with an `rslist` component. Rejected by
     design: rslist exposes no raw pubkey or unwrapped sign function.
-  - 3 — `sign(reqsat, data)` unimplemented.
-  - 3 — malformed at source: 2 spread one JSON object over several
-    physical lines, 1 writes `"version",1` with a comma where JSON needs
-    a colon. A todatests bug, not a compiler gap.
   - 2 — genuinely circular twist specs, correctly rejected.
-  - 1 — `<twistref>body`, e.g. `corkline[0]body` naming a twist's body
-    atom: a derived reference rather than a declared entity.
   - 1 — a deliberately truncated 4-byte packet.
-- Node and the browser have agreed exactly at every measurement so far, so
-  either is a valid place to measure — `node
-  ../trdl/tests/v1-compile.test.mjs` reports 6,690 in ~7s. The old "measure
-  in the browser, not Node" rule is **retired**: `js/ed25519.js` prefers
-  WebCrypto over the importmap CDN, so a Node sweep no longer invents
-  thousands of phantom `@noble` failures. Caveat: the 6,690 figure has
-  *not* been re-checked in-browser — the Playwright chromium build is not
-  installed — so re-run the sweep here if that matters.
-- **Compiling is not checker-green, and the gap is large.** A fixture that
-  builds bytes without throwing may still be rejected by every checker.
-  `ReqSat/req_and_sat_both_NULL_or_both_non-NULL/prev_req=NULL_succ_sat=
-  NULL.trdl` is declared GREEN, compiles, and gets `js · todajs
-  ReqSatError`. It uses no hex literal, atom, `shield()` or rslist
-  feature, so it compiled at the 659 baseline too — this is a
-  long-standing condition, not fallout from the 2026-08-12 compiler work.
-  Nobody has yet measured declared-colour vs checker verdict across
-  v1-tests; the compile count says nothing about it.
+  `node ../trdl/tests/v1-compile.test.mjs` re-measures in ~7s and pins the
+  failing set both ways. Node and the browser have agreed at every
+  measurement so far.
+- **Compiling is not checker-green.** Declared colour vs checker verdict
+  was measured once, by hand, in `v1-tests-review.md` §3 (2026-08-12):
+  rustoda agrees with the sidecar colour on 56%; `js · todajs` and
+  `rignet · ts` throw while parsing ~94% of fixtures (malformed atoms are
+  the corpus's raw material) and so return no verdict.
 
 ## Git policy (overrides global)
 You manage git directly in this project. The global "manual git" rule does
