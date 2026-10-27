@@ -168,11 +168,9 @@ repo's TODO.md with the August 2026 split.
   carrying the expected colour, which makes this automatable for the first
   time. This is the workshop's job, not `../trdl`'s: the checker rows live
   here. See the caveat in CLAUDE.md.
-- **2 malformed v1-tests fixtures** to report upstream: both files under
-  `Half_hitch/hoist_incorporates_lead_and_meet_with_non-NULL_shield/` split
-  one JSON object over several lines, which JSONL disallows. Also
-  `Lat/valid_one_hitch_rig.trdl` is the only fixture with no comment header,
-  so it gets no dot and no rig-meta.
+- ! check the 16 post-rig-drop rigs on all checker rows, compiled both as shipped and with the complete dependency graph — [ideas/post-rig-drop-both-ways.md](ideas/post-rig-drop-both-ways.md)
+- `Lat/valid_one_hitch_rig.trdl` is the only v1-tests fixture with no
+  comment header, so it gets no dot and no rig-meta.
 - **Heuristic dot colours**: only ~12 of the 60+ examples have an
   authoritative descriptor (those with a `tests/<dir>/*.json` or
   `todatests/rigging/*.json` sibling). The rest in `rigs/*.trdl` are
