@@ -1010,6 +1010,7 @@ const CHECKERS = [
         id: 'js',
         label: 'js · todajs',
         async run(ctx) {
+            if (ctx.parse_error) throw ctx.parse_error
             try {
                 let line   = Line.fromTwist(ctx.twist)
                 let interp = new HalfHitchInterpreter(line, ctx.corklineHash)
@@ -1495,29 +1496,24 @@ function show_abject_info(id) {
         return
     }
 
-    let ctx
+    let ctx = {
+        bytes:        new Uint8Array(env.buff),
+        corklineHex:  corkline,
+        twistHex:     id,
+    }
+    // Only the js checker needs svgiewer's Twist. Its parser throws on the
+    // malformed atoms test rigs are built from; the other checkers take raw
+    // bytes and judge those themselves, so a parse failure fails the js row
+    // alone rather than being copied into every row.
     try {
         if (!env.abject_atoms) {
             env.abject_atoms = Atoms.fromBytes(new Uint8Array(env.buff))
         }
-        let twist = new Twist(env.abject_atoms, id)
-        ctx = {
-            twist,
-            corklineHash: Hash.fromHex(corkline),
-            twistHash:    twist.getHash(),
-            bytes:        new Uint8Array(env.buff),
-            corklineHex:  corkline,
-            twistHex:     id,
-        }
+        ctx.twist        = new Twist(env.abject_atoms, id)
+        ctx.corklineHash = Hash.fromHex(corkline)
+        ctx.twistHash    = ctx.twist.getHash()
     } catch (e) {
-        // Fatal-for-everyone: can't even build the Twist. Show one error in
-        // each row — keeps the panel layout consistent.
-        let msg = escape_text((e?.message || String(e)).slice(0, 120))
-        rc.className = 'rig-check-list'
-        rc.innerHTML = CHECKERS.map(c =>
-            render_check_row(c, 'bad', 'FAIL', msg)).join('')
-        console.error(e)
-        return
+        ctx.parse_error = e
     }
 
     let pass = classify_pass(ctx)
