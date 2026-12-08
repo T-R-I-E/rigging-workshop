@@ -9,7 +9,7 @@
 .playwright-mcp/
 .claude/
 rsyncer
-extras/
+extra/
 tmp/
 
 rignet
